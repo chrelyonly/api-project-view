@@ -512,28 +512,30 @@ const finishEditing = (templateId) => {
 .page-container {
   min-height: 100vh;
   background-color: rgba(255,255,255,0.7);
-  margin: 60px auto 0;
-  padding: 20px;
+  margin: 70px auto 0;
+  padding: 16px;
+  box-sizing: border-box;
 }
 
 /* 主内容容器 */
 .main-content {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.95);
   border-radius: 20px;
-  padding: 30px;
+  padding: 24px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   backdrop-filter: blur(10px);
+  box-sizing: border-box;
 }
 
 /* 页面标题 */
 .page-title {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
   color: #333;
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   background: linear-gradient(90deg, #667eea, #764ba2);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -543,17 +545,18 @@ const finishEditing = (templateId) => {
 /* 搜索和过滤区域 */
 .filter-section {
   background: rgba(245, 247, 250, 0.8);
-  padding: 20px;
+  padding: 16px;
   border-radius: 12px;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .search-container {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .search-label {
@@ -566,7 +569,7 @@ const finishEditing = (templateId) => {
 .tags-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -579,8 +582,8 @@ const finishEditing = (templateId) => {
 /* 模板列表 */
 .template-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
   justify-items: center;
 }
 

@@ -1,166 +1,128 @@
 <template>
-  <!--        顶部预留空间 -->
-  <div style="height: 20vh"></div>
-      <div class="container">
-        <!-- 功能导航 -->
-        <el-card class="wrapper animate__animated animate__fadeInUp">
-          <h2 class="title">🔧 功能导航</h2>
-          <el-row :gutter="20">
-            <el-col
-                v-for="(item, index) in option.featureList"
-                :key="index"
-                :xs="24"
-                :sm="12"
-                :md="8"
-                :lg="6"
-                style="margin-top: 10px"
-            >
-              <div class="card animate__animated animate__fadeIn" @click="goPath(item)">
-                <div class="card-header">
-                  <h3>{{ item.name }}</h3>
-                </div>
-                <div class="card-body">
-                  <p>{{ item.content }}</p>
-                </div>
-                <div class="card-footer">
-                  <span class="status">{{ item.status === 1 ? '🟢 正常' : '🔴 异常' }}</span>
-                  <span class="date">⏳ {{ item.updateTime }}</span>
-                </div>
-              </div>
-            </el-col>
-          </el-row>
-        </el-card>
-            <!-- API 列表 -->
-            <el-card class="wrapper animate__animated animate__fadeInUp" >
-              <h2 class="title">🚀 API 接口</h2>
+  <!-- 顶部预留空间 -->
+  <div class="top-spacer"></div>
+  <div class="container">
+    <!-- 功能导航 -->
+    <el-card class="wrapper animate__animated animate__fadeInUp">
+      <h2 class="title">🔧 功能导航</h2>
+      <el-row :gutter="16">
+        <el-col
+            v-for="(item, index) in option.featureList"
+            :key="index"
+            :xs="24"
+            :sm="12"
+            :md="8"
+            :lg="6"
+            style="margin-top: 10px"
+        >
+          <div class="card animate__animated animate__fadeIn" @click="goPath(item)">
+            <div class="card-header">
+              <h3>{{ item.name }}</h3>
+            </div>
+            <div class="card-body">
+              <p>{{ item.content }}</p>
+            </div>
+            <div class="card-footer">
+              <span class="status">{{ item.status === 1 ? '🟢 正常' : '🔴 异常' }}</span>
+              <span class="date">⏳ {{ item.updateTime }}</span>
+            </div>
+          </div>
+        </el-col>
+      </el-row>
+    </el-card>
 
+    <!-- API 列表 -->
+    <el-card class="wrapper animate__animated animate__fadeInUp">
+      <h2 class="title">🚀 API 接口</h2>
 
-              <p align="center">
-                <a href="https://api.chrelyonly.cn" target="_blank">
-                  <img alt="chrelyonly!" src="https://api.chrelyonly.cn/moe-counter-api/@api.chrelyonly.cn?name=api.chrelyonly.cn&theme=rule34">
-                </a>
-              </p>
+      <p align="center">
+        <a href="https://api.chrelyonly.cn" target="_blank">
+          <img alt="chrelyonly!" src="https://api.chrelyonly.cn/moe-counter-api/@api.chrelyonly.cn?name=api.chrelyonly.cn&theme=rule34" style="max-width: 100%; height: auto;">
+        </a>
+      </p>
 
-
-              <div style="width: 50%;text-align: center;margin: 20px auto 0">
-                <el-input style="text-align: center" placeholder="输入搜索关键词" show-word-limit v-model="option.searchKey" @keyup.enter.native="handleEnter"></el-input>
-              </div>
-
-              <el-row :gutter="20" v-loading="option.tableLoading">
-                <el-col
-                    v-for="(item, index) in option.apiData"
-                    :key="index"
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="6"
-                    style="margin-top: 10px"
-                >
-                  <div class="card animate__animated animate__fadeIn" @click="goDetail(item)">
-                    <div class="card-header">
-                      <h3>{{ item.name }}</h3>
-                    </div>
-                    <div class="card-body">
-                      <p>{{ item.content }}</p>
-                    </div>
-                    <div class="card-footer">
-<!--                      <span class="status">{{ item.status === 1 ? '🟢 正常' : '🔴 异常' }}</span>-->
-                      <span v-if="item?.apiConfig?.countNumber">调用次数: {{ item?.apiConfig?.countNumber }}</span>
-                      <span v-else>调用次数: 0</span>
-                      <span class="date">⏳ {{ item?.apiConfig?.updateTime ?? item.updateTime }}</span>
-                    </div>
-                  </div>
-                </el-col>
-                <!-- 🔽 没有数据时显示 -->
-                <el-col v-if="!option.tableLoading && option.apiData.length === 0" :span="24">
-                  <div style="text-align: center; padding: 40px; color: #999;">
-                    <el-empty description="暂无数据"></el-empty>
-                  </div>
-                </el-col>
-              </el-row>
-              <el-row :gutter="20">
-                <el-col
-                    style="margin-top: 10px"
-                >
-                  <el-col>
-                    <!-- 分页控件 -->
-                    <el-pagination
-                        background
-                        layout="prev, pager, next"
-                        :total="option.pages.total"
-                        :page-size="option.pages.pageSize"
-                        v-model:current-page="option.pages.currentPage"
-                        style="margin-bottom: 15px;"
-                        @change="pagesChange"
-                    />
-                  </el-col>
-                </el-col>
-              </el-row>
-            </el-card>
-
-            <!-- 赞助者列表 -->
-            <el-card class="wrapper animate__animated animate__fadeInUp">
-              <h2 class="title">💖 特别赞助</h2>
-              <el-row :gutter="20">
-                <el-col
-                    v-for="(item, index) in option.sponsorData"
-                    :key="index"
-                    span=""
-                    style="margin-top: 10px"
-                >
-                  <div class="sponsor-card animate__animated animate__zoomIn">
-                    <h3 class="sponsor-name">{{ item.name }}</h3>
-                    <el-image
-                        :src="item.avatar"
-                        class="sponsor-avatar animate__animated animate__pulse"
-                    ></el-image>
-                    <h3 class="sponsor-money">💰 {{ item.money }}</h3>
-                  </div>
-                </el-col>
-              </el-row>
-            </el-card>
-
-
-            <!-- 服务监控 -->
-<!--            <el-card class="wrapper animate__animated animate__fadeInUp">-->
-<!--              <h2 class="title">🌟 服务监控</h2>-->
-<!--              <el-row justify="center">-->
-<!--                <el-col :xs="24" :sm="12" :md="8" :lg="6">-->
-<!--                  <div class="monitor-card animate__animated animate__zoomIn" @click="goMonitor">-->
-<!--                    <div class="monitor-header">-->
-<!--                      <h3>🔍 服务器状态</h3>-->
-<!--                    </div>-->
-<!--                    <div class="monitor-body">-->
-<!--                      <p>查看实时服务状态，保障系统稳定运行</p>-->
-<!--                    </div>-->
-<!--                    <div class="monitor-footer">-->
-<!--                      <el-button type="primary" round>📊 进入监控中心</el-button>-->
-<!--                    </div>-->
-<!--                  </div>-->
-<!--                </el-col>-->
-<!--              </el-row>-->
-<!--            </el-card>-->
-        <el-card class="wrapper animate__animated animate__fadeInUp">
-          <h2 class="title">🌟 底部导航</h2>
-          <el-row justify="center">
-            <!--                <el-col :xs="24" :sm="12" :md="8" :lg="6">-->
-            <!--                  <div class="monitor-card animate__animated animate__zoomIn" @click="goMonitor">-->
-            <!--                    <div class="monitor-header">-->
-            <!--                      <h3>🔍 服务器状态</h3>-->
-            <!--                    </div>-->
-            <!--                    <div class="monitor-body">-->
-            <!--                      <p>查看实时服务状态，保障系统稳定运行</p>-->
-            <!--                    </div>-->
-            <!--                    <div class="monitor-footer">-->
-            <!--                      <el-button type="primary" round>📊 进入监控中心</el-button>-->
-            <!--                    </div>-->
-            <!--                  </div>-->
-            <!--                </el-col>-->
-          </el-row>
-        </el-card>
-        <!--  侧边栏 -->
-        <homeSidebar></homeSidebar>
+      <div class="search-box">
+        <el-input style="text-align: center" placeholder="输入搜索关键词" show-word-limit v-model="option.searchKey" @keyup.enter.native="handleEnter"></el-input>
       </div>
+
+      <el-row :gutter="16" v-loading="option.tableLoading">
+        <el-col
+            v-for="(item, index) in option.apiData"
+            :key="index"
+            :xs="24"
+            :sm="12"
+            :md="8"
+            :lg="6"
+            style="margin-top: 10px"
+        >
+          <div class="card animate__animated animate__fadeIn" @click="goDetail(item)">
+            <div class="card-header">
+              <h3>{{ item.name }}</h3>
+            </div>
+            <div class="card-body">
+              <p>{{ item.content }}</p>
+            </div>
+            <div class="card-footer">
+              <span v-if="item?.apiConfig?.countNumber">调用次数: {{ item?.apiConfig?.countNumber }}</span>
+              <span v-else>调用次数: 0</span>
+              <span class="date">⏳ {{ item?.apiConfig?.updateTime ?? item.updateTime }}</span>
+            </div>
+          </div>
+        </el-col>
+        <!-- 🔽 没有数据时显示 -->
+        <el-col v-if="!option.tableLoading && option.apiData.length === 0" :span="24">
+          <div style="text-align: center; padding: 40px; color: #999;">
+            <el-empty description="暂无数据"></el-empty>
+          </div>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col style="margin-top: 15px; text-align: center;">
+          <el-pagination
+              background
+              layout="prev, pager, next"
+              :total="option.pages.total"
+              :page-size="option.pages.pageSize"
+              v-model:current-page="option.pages.currentPage"
+              style="margin-bottom: 15px; display: inline-flex; flex-wrap: wrap; justify-content: center;"
+              @change="pagesChange"
+          />
+        </el-col>
+      </el-row>
+    </el-card>
+
+    <!-- 赞助者列表 -->
+    <el-card class="wrapper animate__animated animate__fadeInUp">
+      <h2 class="title">💖 特别赞助</h2>
+      <el-row :gutter="16">
+        <el-col
+            v-for="(item, index) in option.sponsorData"
+            :key="index"
+            :xs="12"
+            :sm="8"
+            :md="6"
+            :lg="4"
+            style="margin-top: 10px"
+        >
+          <div class="sponsor-card animate__animated animate__zoomIn">
+            <h3 class="sponsor-name">{{ item.name }}</h3>
+            <el-image
+                :src="item.avatar"
+                class="sponsor-avatar animate__animated animate__pulse"
+            ></el-image>
+            <h3 class="sponsor-money">💰 {{ item.money }}</h3>
+          </div>
+        </el-col>
+      </el-row>
+    </el-card>
+
+    <el-card class="wrapper animate__animated animate__fadeInUp">
+      <h2 class="title">🌟 底部导航</h2>
+    </el-card>
+
+    <!-- 侧边栏 -->
+    <homeSidebar></homeSidebar>
+  </div>
 </template>
 
 <script setup>
@@ -380,11 +342,15 @@ const goMonitor = () => {
 </script>
 
 <style scoped>
+.top-spacer {
+  height: 80px;
+}
+
 .container {
-  width: 100%;
+  width: 95%;
+  max-width: 1400px;
   margin: 0 auto;
-  max-width: 80%;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 .wrapper {
@@ -397,17 +363,24 @@ const goMonitor = () => {
 
 .title {
   text-align: center;
-  margin: 30px auto;
+  margin: 20px auto;
   color: #ff6b6b;
   font-size: 26px;
   font-weight: bold;
+}
+
+.search-box {
+  width: 90%;
+  max-width: 500px;
+  margin: 20px auto;
+  text-align: center;
 }
 
 .card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px;
+  padding: 16px;
   background: linear-gradient(135deg, #ffffff, #f9f9f9);
   border-radius: 15px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -416,6 +389,8 @@ const goMonitor = () => {
   overflow: hidden;
   cursor: pointer;
   border: 2px solid #e0e0e0;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .card:hover {
@@ -425,7 +400,7 @@ const goMonitor = () => {
 }
 
 .card-header h3 {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   text-align: center;
   margin-bottom: 10px;
@@ -434,12 +409,12 @@ const goMonitor = () => {
 
 .card-body {
   flex-grow: 1;
-  font-size: 14px;
+  font-size: 13px;
   color: #333;
   line-height: 1.6;
   text-align: left;
-  padding: 10px;
-  margin-bottom: 10px;
+  padding: 8px 0;
+  margin-bottom: 8px;
 }
 
 .card-footer {
@@ -448,7 +423,9 @@ const goMonitor = () => {
   font-size: 12px;
   color: #666;
   border-top: 1px solid #eee;
-  padding-top: 10px;
+  padding-top: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .sponsor-card {
@@ -456,26 +433,38 @@ const goMonitor = () => {
   flex-direction: column;
   align-items: center;
   justify-content: space-around;
-  padding: 15px;
+  padding: 12px;
   border-radius: 15px;
   background: linear-gradient(135deg, #ffffff, #f9f9f9);
   transition: all 0.3s ease-in-out;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.sponsor-name {
+  font-size: 14px;
+  color: #333;
+}
+
+.sponsor-money {
+  font-size: 13px;
+  color: #e6a23c;
 }
 
 .sponsor-avatar {
-  width: 100px;
-  height: 100px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   border: 3px solid #ff6b6b;
   transition: transform 0.3s ease-in-out;
+  margin: 6px 0;
 }
 
 .sponsor-avatar:hover {
   transform: scale(1.1) rotate(5deg);
 }
 
-/* 服务监控卡片 */
 .monitor-card {
   display: flex;
   flex-direction: column;
@@ -512,15 +501,31 @@ const goMonitor = () => {
 }
 
 @media (max-width: 768px) {
+  .top-spacer {
+    height: 70px;
+  }
+  .container {
+    width: 96%;
+  }
+  .wrapper {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+  }
   .title {
-    font-size: 22px;
+    font-size: 20px;
+    margin: 15px auto;
+  }
+  .search-box {
+    width: 100%;
+    margin: 12px auto;
   }
   .card-header h3 {
-    font-size: 16px;
+    font-size: 15px;
   }
   .sponsor-avatar {
-    width: 80px;
-    height: 80px;
+    width: 60px;
+    height: 60px;
   }
 }
 </style>

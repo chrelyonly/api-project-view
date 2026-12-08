@@ -229,12 +229,17 @@ const bindAccount = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
 }
 .callback-card {
-  width: 400px;
+  width: 92%;
+  max-width: 420px;
   text-align: center;
-  padding: 40px;
+  padding: 24px;
+  border-radius: 16px;
+  box-sizing: border-box;
 }
 .loading {
   display: flex;

@@ -8,19 +8,21 @@
           @keyup.enter.native="addBlock"
           size="small"
           clearable
-          style="width: 240px;"
+          class="toolbar-input-text"
       />
-      <el-input
-          v-model="captchaInfo.code"
-          placeholder="请输入验证码"
-          size="small"
-          style="width: 150px;"
-      />
-      <el-image
-          :src="captchaInfo.image"
-          @click="getCode"
-          style="height: 32px; width: 90px; cursor: pointer; margin: 0 8px;"
-      />
+      <div class="toolbar-captcha-box">
+        <el-input
+            v-model="captchaInfo.code"
+            placeholder="验证码"
+            size="small"
+            class="toolbar-input-code"
+        />
+        <el-image
+            :src="captchaInfo.image"
+            @click="getCode"
+            class="toolbar-captcha-img"
+        />
+      </div>
       <el-button type="primary" size="small" @click="addBlock">➕ 添加</el-button>
     </div>
 
@@ -183,8 +185,8 @@ const loadData = () => {
 .wall {
   position: relative;
   width: 100%;
-  max-width: 1600px; /* Increased from 1200px */
-  height: 85vh; /* Increased from 80vh */
+  max-width: 1600px;
+  height: 85vh;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
@@ -195,7 +197,6 @@ const loadData = () => {
   box-sizing: border-box;
 }
 
-/* Toolbar Styling */
 .toolbar {
   position: absolute;
   top: 20px;
@@ -204,39 +205,53 @@ const loadData = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   border-radius: 16px;
-  padding: 12px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
-.toolbar:hover {
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+.toolbar-input-text {
+  width: 220px;
 }
 
-/* Canvas Styling */
+.toolbar-captcha-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-input-code {
+  width: 110px;
+}
+
+.toolbar-captcha-img {
+  height: 32px;
+  width: 85px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
 .canvas {
   position: relative;
   height: 100%;
   width: 100%;
   border-radius: 16px;
   overflow: hidden;
-  /* Removed dashed border for a cleaner look */
   background: rgba(0, 0, 0, 0.02);
   box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
 }
 
-/* Block (Card) Styling */
 .block {
   position: absolute;
-  height: 40px; /* Slightly taller */
+  height: 38px;
   border-radius: 20px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
   display: flex;
@@ -246,7 +261,7 @@ const loadData = () => {
   color: #fff;
   font-weight: 600;
   text-align: center;
-  padding: 0 20px;
+  padding: 0 16px;
   user-select: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -264,18 +279,17 @@ const loadData = () => {
 .block:hover {
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  z-index: 10; /* Bring to front on hover */
+  z-index: 10;
 }
 
 .block-header {
   width: 100%;
-  font-size: 15px;
+  font-size: 14px;
   letter-spacing: 0.5px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Customize Element UI components within toolbar if needed */
 :deep(.el-input__wrapper) {
   background-color: rgba(255, 255, 255, 0.6) !important;
   box-shadow: none !important;
@@ -293,5 +307,34 @@ const loadData = () => {
   background: linear-gradient(45deg, #764ba2, #667eea);
   transform: translateY(-1px);
   box-shadow: 0 6px 15px rgba(118, 75, 162, 0.5);
+}
+
+@media (max-width: 768px) {
+  .wall {
+    height: 78vh;
+    padding: 10px;
+    border-radius: 14px;
+  }
+  .toolbar {
+    width: 94%;
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+    top: 10px;
+    border-radius: 12px;
+  }
+  .toolbar-input-text {
+    width: 100% !important;
+  }
+  .toolbar-input-code {
+    width: 100px !important;
+  }
+  .block {
+    height: 32px;
+    padding: 0 12px;
+  }
+  .block-header {
+    font-size: 12px;
+  }
 }
 </style>

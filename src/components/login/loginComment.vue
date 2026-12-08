@@ -1,10 +1,10 @@
 <template>
   <el-dialog
-      top="30vh"
+      top="10vh"
       v-model="visible"
       title="🎉 用户登录 / 注册"
       append-to-body
-      width="600px"
+      :width="dialogWidth"
       @close="close"
       :close-on-click-modal="false"
       custom-class="login-dialog"
@@ -16,7 +16,7 @@
     </el-tabs>
 
     <!-- 登录表单 -->
-    <el-form v-if="activeTab==='login'" :model="loginForm" label-width="80px">
+    <el-form v-if="activeTab==='login'" :model="loginForm" :label-width="isMobile ? 'auto' : '80px'" :label-position="isMobile ? 'top' : 'left'">
       <el-form-item label="用户名">
         <el-input v-model="loginForm.userAccount" placeholder="请输入用户名" prefix-icon="el-icon-user"></el-input>
       </el-form-item>
@@ -26,14 +26,14 @@
       <el-form-item label="验证码">
         <el-input v-model="loginForm.code" placeholder="请输入验证码" prefix-icon="el-icon-sunny">
           <template #append>
-            <el-image :src="captchaInfo.image"  @click="getCode" style="height: 30px"></el-image>
+            <el-image :src="captchaInfo.image" @click="getCode" style="height: 30px"></el-image>
           </template>
         </el-input>
       </el-form-item>
     </el-form>
 
     <!-- 注册表单 -->
-    <el-form v-if="activeTab==='register'" :model="registerForm" label-width="80px">
+    <el-form v-if="activeTab==='register'" :model="registerForm" :label-width="isMobile ? 'auto' : '80px'" :label-position="isMobile ? 'top' : 'left'">
       <el-form-item label="用户名">
         <el-input v-model="registerForm.userAccount" placeholder="请输入用户名" prefix-icon="el-icon-user"></el-input>
       </el-form-item>
@@ -55,28 +55,30 @@
     <!-- 第三方登录 -->
     <div class="social-login">
       <p>快速登录:</p>
-      <el-button type="success" circle  @click="socialLogin('strawberry')">
-        莓
-      </el-button>
-      <el-button circle  @click="socialLogin('github')">
-        <svg class="icon" aria-hidden="true" style="width: 30px;">
-          <use xlink:href="#icon-github"></use>
-        </svg>
-      </el-button>
-      <el-button circle   @click="socialLogin('gitee')">
-        <svg class="icon" aria-hidden="true" style="width: 30px;">
-          <use xlink:href="#icon-GITEE"></use>
-        </svg>
-      </el-button>
-      <el-button circle   @click="socialLogin('google')">
-        <svg class="icon" aria-hidden="true" style="width: 30px;">
-          <use xlink:href="#icon-google"></use>
-        </svg>
-      </el-button>
+      <div class="social-btns">
+        <el-button type="success" circle @click="socialLogin('strawberry')">
+          莓
+        </el-button>
+        <el-button circle @click="socialLogin('github')">
+          <svg class="icon" aria-hidden="true" style="width: 24px; height: 24px;">
+            <use xlink:href="#icon-github"></use>
+          </svg>
+        </el-button>
+        <el-button circle @click="socialLogin('gitee')">
+          <svg class="icon" aria-hidden="true" style="width: 24px; height: 24px;">
+            <use xlink:href="#icon-GITEE"></use>
+          </svg>
+        </el-button>
+        <el-button circle @click="socialLogin('google')">
+          <svg class="icon" aria-hidden="true" style="width: 24px; height: 24px;">
+            <use xlink:href="#icon-google"></use>
+          </svg>
+        </el-button>
+      </div>
     </div>
 
     <div style="text-align: center; margin-top: 10px;">
-      <span slot="footer" class="dialog-footer">
+      <span class="dialog-footer">
         <el-button @click="close">取消</el-button>
         <el-button type="primary" v-if="activeTab==='login'" @click="login" :disabled="btnLock">{{ btnLock?'登录中...':'登录' }}</el-button>
         <el-button type="primary" v-if="activeTab==='register'" @click="register" :disabled="btnLock">{{ btnLock?'注册中...':'注册' }}</el-button>
@@ -86,15 +88,31 @@
 </template>
 
 <script setup>
-import {ref, watch, defineProps, defineEmits, onMounted} from 'vue';
-import {ElMessageBox, ElNotification} from 'element-plus';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ElMessageBox, ElNotification } from 'element-plus';
 
 const visible = ref(false);
 const activeTab = ref('login');
+const windowWidth = ref(window.innerWidth);
 
+const handleResize = () => {
+  windowWidth.value = window.innerWidth;
+};
 
-onMounted(()=>{
-})
+onMounted(() => {
+  window.addEventListener("resize", handleResize);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("resize", handleResize);
+});
+
+const isMobile = computed(() => windowWidth.value < 768);
+const dialogWidth = computed(() => windowWidth.value < 650 ? "92%" : "520px");
+
+const close = () => {
+  visible.value = false;
+};
 
 const init = () => {
   visible.value = true;
@@ -286,15 +304,20 @@ const socialLogin = (type) => {
 }
 
 .login-dialog .el-dialog__body {
-  padding: 20px 30px;
+  padding: 16px 20px;
 }
 
-.social-login { text-align: center; margin: 20px 0; }
-.social-login p { margin-bottom: 10px; color: #666; }
-.social-login .el-button { margin: 0 10px; }
-
+.social-login { text-align: center; margin: 15px 0; }
+.social-login p { margin-bottom: 10px; color: #666; font-size: 14px; }
+.social-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
 :deep(.el-input-group__append){
   padding: 0 !important;
+}
+
+@media (max-width: 600px) {
+  .login-dialog .el-dialog__body {
+    padding: 12px 14px;
+  }
 }
 </style>

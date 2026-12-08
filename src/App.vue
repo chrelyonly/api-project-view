@@ -1,9 +1,13 @@
 <script setup>
-import { RouterView } from 'vue-router'
-import {ref, nextTick, onMounted} from "vue";
+import { RouterView, useRoute } from 'vue-router'
+import { ref, nextTick, onMounted, onUnmounted, watch } from "vue";
 import LoginComment from "@/components/login/loginComment.vue";
 import router from "@/router/index.js";
-import {getUserLoginStore} from "@/stores/counter.js";
+import { getUserLoginStore } from "@/stores/counter.js";
+import { ElNotification, ElMessage } from "element-plus";
+
+const route = useRoute();
+
 // 在 Vue 实例挂载后隐藏 loading
 nextTick (() => {
   const loadingElement = document.getElementById('loading')
@@ -13,11 +17,34 @@ nextTick (() => {
   }
 })
 
+// 移动端菜单控制
+const mobileMenuOpen = ref(false);
+const isMobile = ref(window.innerWidth < 768);
+
+const handleResize = () => {
+  isMobile.value = window.innerWidth < 768;
+  if (!isMobile.value) {
+    mobileMenuOpen.value = false;
+  }
+};
+
+const toggleMobileMenu = () => {
+  mobileMenuOpen.value = !mobileMenuOpen.value;
+};
+
+const closeMobileMenu = () => {
+  mobileMenuOpen.value = false;
+};
+
+watch(route, () => {
+  closeMobileMenu();
+});
+
 const visible = ref(false);
 const menuStyle = ref({});
 
-const menuWidth = 210;   // 你的菜单宽度
-const menuHeight = 200;  // 大概高度，多一些没关系
+const menuWidth = 210;
+const menuHeight = 200;
 
 const openMenu = (e) => {
   e.preventDefault();
@@ -28,14 +55,12 @@ const openMenu = (e) => {
   const winWidth = window.innerWidth;
   const winHeight = window.innerHeight;
 
-  // 如果右边放不下 → 往左挪
   if (x + menuWidth > winWidth) {
-    x = winWidth - menuWidth - 10; // 距离右边 10 像素
+    x = winWidth - menuWidth - 10;
   }
 
-  // 如果下边放不下 → 往上挪
   if (y + menuHeight > winHeight) {
-    y = winHeight - menuHeight - 10; // 距离底部 10 像素
+    y = winHeight - menuHeight - 10;
   }
 
   menuStyle.value = {
@@ -49,7 +74,7 @@ const openMenu = (e) => {
 function closeMenu() {
   visible.value = false;
 }
-// ====== 菜单功能 ======
+
 function openDevTools() {
   ElNotification({
     title: "提示",
@@ -83,48 +108,36 @@ function openNewTab() {
 function viewSource() {
   window.open("view-source:" + location.href, "_blank");
 }
-onMounted(()=>{
-  // 检查用户登录状态
-  getUserLogin()
 
-  // 全局右键自定义
-  // window.addEventListener("contextmenu", openMenu);
+onMounted(() => {
+  getUserLogin();
+  window.addEventListener("resize", handleResize);
+});
 
-  // 任意左键点击关闭
-  // window.addEventListener("mousedown", (e) => {
-  //   if (!e.target.closest(".cute-menu")) {
-  //     closeMenu();
-  //   }
-  // });
-})
-/**
- * 前往用户信息
- *
- */
+onUnmounted(() => {
+  window.removeEventListener("resize", handleResize);
+});
+
 const goUserInfo = () => {
+  closeMobileMenu();
   router.push({ path: "/userInfo/index" });
 }
 
-// 登录组件实例
 const loginCommentRef = ref({})
-/**
- * 用户点击登录事件
- */
+
 const userLogin = () => {
+  closeMobileMenu();
   loginCommentRef?.value?.init();
 }
 
-// 用户登录状态
 const userLoginStatus = ref(false)
 const userInfo = ref({})
-// 获取用户登录状态
+
 const getUserLogin = () => {
   userInfo.value = $getStore({
     name: "userInfo",
   });
   if (userInfo.value?.id) {
-  //   保存全局状态
-  //   getUserLoginStore().setUserInfo(userInfo)
     getUserLoginStore().setUserInfo(userInfo.value);
   }
   userLoginStatus.value = getUserLoginStore().getUserLoginStatus()
@@ -133,20 +146,21 @@ const getUserLogin = () => {
 
 <template>
   <div class="background-main">
+    <!-- 顶部导航 -->
     <div class="topHeader">
-      <el-row align="middle">
+      <div class="header-content">
         <!-- 左边 LOGO -->
-        <el-col :span="4" class="logo">
+        <router-link to="/" class="logo" @click="closeMobileMenu">
           🍓 我的站点
-        </el-col>
+        </router-link>
 
-        <!-- 右边导航 -->
-        <el-col :span="20" class="nav">
+        <!-- 桌面端导航 -->
+        <div class="nav desktop-nav">
           <router-link to="/">
             <span>🏠</span> 首页
           </router-link>
           <router-link to="/downloadCenter/index">
-            <span>💾</span> 软件工具下载中心(测试中)
+            <span>💾</span> 软件工具下载
           </router-link>
           <router-link to="/code-template/index">
             <span>💻</span> 代码模板库
@@ -160,35 +174,69 @@ const getUserLogin = () => {
           <router-link to="/draggableCard/index">
             <span>🧱</span> 背景墙
           </router-link>
-<!--          <a href="/"><span>🏠</span> 首页</a>-->
-<!--          <a href="/downloadCenter/index"><span>💾</span> 软件工具下载中心(测试中)</a>-->
-<!--          <a href="/link/index"><span>💗</span> 友情链接</a>-->
-<!--          <a href="/draggableCard/index"><span>💗</span> 友情链接</a>-->
-<!--          <a href="/about"><span>ℹ️</span> 关于我们</a>-->
-<!--          <a href="/contact"><span>📞</span> 联系我们</a>-->
-          <div style="float: right;" @click="goUserInfo" v-if="userLoginStatus">
-            <div style="float: left;margin-left: 20px;margin-top: 10px;border-radius: 50%;overflow:hidden;height: 40px;width: 40px;border: #ff9400 1px solid">
-              <el-image :src="userInfo.avatar || 'https://i.imgs.ovh/2025/07/29/2AO1n.png'"  style="height: 40px"></el-image>
+
+          <div class="user-action" @click="goUserInfo" v-if="userLoginStatus">
+            <div class="avatar-box">
+              <el-image :src="userInfo.avatar || 'https://i.imgs.ovh/2025/07/29/2AO1n.png'" style="height: 100%; width: 100%; object-fit: cover;" />
             </div>
-            <div style="float: left;height: 60px;color: #117000">
-              <div>{{ userInfo.userAccount }}</div>
+            <span class="user-name">{{ userInfo.userAccount }}</span>
+          </div>
+          <div class="user-action" v-else>
+            <el-button type="primary" size="small" @click="userLogin">登录/注册</el-button>
+          </div>
+        </div>
+
+        <!-- 移动端汉堡菜单按钮 -->
+        <div class="mobile-toggle" @click="toggleMobileMenu">
+          <span class="hamburger-icon" :class="{ 'is-active': mobileMenuOpen }">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 移动端下拉菜单 -->
+      <transition name="slide-down">
+        <div class="mobile-menu" v-show="mobileMenuOpen">
+          <router-link to="/" @click="closeMobileMenu">
+            <span>🏠</span> 首页
+          </router-link>
+          <router-link to="/downloadCenter/index" @click="closeMobileMenu">
+            <span>💾</span> 软件工具下载
+          </router-link>
+          <router-link to="/code-template/index" @click="closeMobileMenu">
+            <span>💻</span> 代码模板库
+          </router-link>
+          <router-link to="/message/index" @click="closeMobileMenu">
+            <span>💬</span> 留言
+          </router-link>
+          <router-link to="/link/index" @click="closeMobileMenu">
+            <span>🔗</span> 友情链接
+          </router-link>
+          <router-link to="/draggableCard/index" @click="closeMobileMenu">
+            <span>🧱</span> 背景墙
+          </router-link>
+
+          <div class="mobile-user-box">
+            <div class="user-action-mobile" @click="goUserInfo" v-if="userLoginStatus">
+              <div class="avatar-box">
+                <el-image :src="userInfo.avatar || 'https://i.imgs.ovh/2025/07/29/2AO1n.png'" style="height: 100%; width: 100%; object-fit: cover;" />
+              </div>
+              <span class="user-name">{{ userInfo.userAccount }} (个人中心)</span>
+            </div>
+            <div class="user-action-mobile" v-else>
+              <el-button type="primary" size="default" style="width: 100%;" @click="userLogin">登录 / 注册</el-button>
             </div>
           </div>
-          <div style="float: right;margin-left: 20px" v-else>
-            <el-button type="primary" @click="userLogin">登录/注册</el-button>
-          </div>
-        </el-col>
-      </el-row>
+        </div>
+      </transition>
     </div>
-<!--    <div class="page-frame animate-frame">-->
-<!--      <el-image class="frame-overlay" :src="borderImage" />-->
-<!--    </div>-->
+
+    <!-- 路由视图切换 -->
     <transition name="fade-slide" mode="out-in">
       <RouterView />
     </transition>
-
-
-
 
     <!-- 全局右键菜单 -->
     <transition name="menu-ani">
@@ -213,26 +261,33 @@ const getUserLogin = () => {
       </div>
     </transition>
 
-
-
     <!-- 登录组件 -->
-    <loginComment
-        ref="loginCommentRef"
-    ></loginComment>
+    <loginComment ref="loginCommentRef"></loginComment>
   </div>
 </template>
-<!--//background-image:linear-gradient(-225deg,#E3FDF5 ,#FFE6FA 100%)-->
+
 <style scoped>
 .topHeader {
   height: 60px;
-  line-height: 60px;
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1); /* 阴影 */
   position: fixed;
-  background-color: rgb(255,255,255,0.7);
-  width: 94%;
-  padding: 0 3%;
-  z-index: 9;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.header-content {
+  max-width: 1400px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 /* LOGO 部分 */
@@ -240,130 +295,183 @@ const getUserLogin = () => {
   font-size: 18px;
   font-weight: bold;
   color: #000000;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-/* 导航链接部分 */
-.nav {
-  text-align: right;
-  position: relative;
+/* 桌面端导航 */
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.nav a {
-  margin-left: 20px;
-  color: #000000;
+.desktop-nav a {
+  color: #333;
   text-decoration: none;
   font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   transition: color 0.3s, transform 0.2s;
 }
 
-.nav a:hover {
-  color: #8481AE;
-  transform: scale(1.55); /* 鼠标移上去轻微放大 */
+.desktop-nav a:hover {
+  color: #ff6b6b;
+  transform: translateY(-2px);
 }
-/* 动画定义：进入和离开都带淡入淡出 + 平移动作 */
+
+.user-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+.avatar-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: #ff9400 1px solid;
+}
+
+.user-name {
+  color: #117000;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 移动端汉堡按钮 */
+.mobile-toggle {
+  display: none;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.hamburger-icon {
+  width: 24px;
+  height: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.hamburger-icon span {
+  display: block;
+  height: 3px;
+  width: 100%;
+  background-color: #333;
+  border-radius: 3px;
+  transition: all 0.3s ease;
+}
+
+.hamburger-icon.is-active span:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+.hamburger-icon.is-active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-icon.is-active span:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* 移动端菜单 */
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  padding: 12px 20px 20px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.mobile-menu a {
+  padding: 12px 10px;
+  color: #333;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-menu a:last-of-type {
+  border-bottom: none;
+}
+
+.mobile-user-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+}
+
+.user-action-mobile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+/* 动画效果 */
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: all 0.3s ease;
+}
+
+.slide-down-enter-from,
+.slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
 .fade-slide-enter-active,
 .fade-slide-leave-active {
-  transition: all 0.4s ease;
+  transition: all 0.3s ease;
 }
+
 .fade-slide-enter-from {
   opacity: 0;
-  transform: translateX(20px);
+  transform: translateX(15px);
 }
+
 .fade-slide-leave-to {
   opacity: 0;
-  transform: translateX(-20px);
+  transform: translateX(-15px);
 }
+
 .background-main {
   width: 100%;
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
   background-image: url(@/static/img/bg.jpg);
   background-size: cover;
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
-@keyframes frameIn {
-  0% {
-    transform: scale(1.3);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-.page-frame {
-  position: fixed;
-  pointer-events: none; /* 避免遮挡点击 */
-  z-index: 100;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-}
 
-.frame-overlay {
-  width: 100%;
-  height: 100%;
-}
-
-.animate-frame {
-  animation: frameIn 0.5s ease-out forwards;
-}
-
-/* 渐变光晕 */
-@keyframes glow {
-  0% { box-shadow: 0 0 12px rgba(255, 130, 180, 0.3); }
-  50% { box-shadow: 0 0 22px rgba(255, 130, 200, 0.5); }
-  100% { box-shadow: 0 0 12px rgba(255, 130, 180, 0.3); }
-}
-
-/* 弹出动画更丝滑 */
-.menu-fade-enter-active {
-  animation: pop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.menu-fade-leave-active {
-  animation: fadeOut 0.15s ease forwards;
-}
-
-@keyframes pop {
-  0% { transform: scale(0.8); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes fadeOut {
-  0% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(0.9); opacity: 0; }
-}
-
-/* 轻量玻璃拟态（减少性能负担） */
 .cute-menu {
   position: fixed;
   width: 210px;
   padding: 10px 0;
   border-radius: 16px;
-  background: rgba(255, 245, 250, 0.72);
-  backdrop-filter: blur(8px); /* 降低模糊强度，更流畅 */
+  background: rgba(255, 245, 250, 0.85);
+  backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 180, 220, 0.45);
   box-shadow: 0 6px 18px rgba(255, 150, 200, 0.25);
   z-index: 999999;
-
-  /* 弹出动画 — 小巧精致不卡顿 */
-  animation: menuPop 0.15s ease;
 }
 
-/* 优化弹出动画（减少缩放幅度） */
-@keyframes menuPop {
-  0% {
-    transform: scale(0.92);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-/* 菜单标题 */
 .cute-title {
   padding: 6px 16px 10px;
   font-size: 13px;
@@ -371,7 +479,6 @@ const getUserLogin = () => {
   color: #d14fa2;
 }
 
-/* 项目 */
 .cute-item {
   padding: 10px 16px;
   cursor: pointer;
@@ -383,38 +490,18 @@ const getUserLogin = () => {
   transition: all 0.15s ease;
 }
 
-/* 悬停效果优化 — 不卡顿 */
 .cute-item:hover {
   background: rgba(255, 220, 235, 0.85);
   padding-left: 22px;
   border-radius: 10px;
 }
 
-/* 分割线 */
 .cute-divider {
   height: 1px;
   margin: 8px 0;
   background: rgba(255, 160, 220, 0.4);
 }
 
-/* ---------------------------
-    ① 右键菜单本体（无动画）
----------------------------- */
-.cute-menu {
-  position: fixed;
-  width: 210px;
-  padding: 10px 0;
-  border-radius: 16px;
-  background: rgba(255, 245, 250, 0.72);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 180, 220, 0.45);
-  box-shadow: 0 6px 18px rgba(255, 150, 200, 0.25);
-  z-index: 999999;
-}
-
-/* ---------------------------
-    ② 出现动画（Vue 进入）
----------------------------- */
 .menu-ani-enter-from {
   opacity: 0;
   transform: scale(0.87);
@@ -427,9 +514,6 @@ const getUserLogin = () => {
   transform: scale(1);
 }
 
-/* ---------------------------
-    ③ 消失动画（Vue 离开）
----------------------------- */
 .menu-ani-leave-from {
   opacity: 1;
   transform: scale(1);
@@ -442,24 +526,25 @@ const getUserLogin = () => {
   transform: scale(0.9);
 }
 
-/* ---------------------------
-    菜单项 hover 动画
----------------------------- */
-.cute-item {
-  padding: 10px 16px;
-  cursor: pointer;
-  font-size: 14px;
-  color: #c93a8a;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.15s ease;
+/* 媒体查询：移动端适配 */
+@media (max-width: 900px) {
+  .desktop-nav a span {
+    display: none;
+  }
 }
 
-.cute-item:hover {
-  background: rgba(255, 220, 235, 0.85);
-  padding-left: 22px;
-  border-radius: 10px;
-}
+@media (max-width: 768px) {
+  .desktop-nav {
+    display: none;
+  }
 
+  .mobile-toggle {
+    display: block;
+  }
+
+  .mobile-menu {
+    display: flex;
+  }
+}
 </style>
+

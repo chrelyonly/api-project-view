@@ -1,5 +1,5 @@
 <template>
-  <div style="height: 15vh"></div>
+  <div class="top-spacer"></div>
   <div class="container">
     <el-card class="wrapper animate__animated animate__fadeInUp">
       <h2 class="title">💾 软件 & SDK 工具下载中心</h2>
@@ -16,11 +16,14 @@
       </div>
 
       <!-- 软件卡片 -->
-      <el-row :gutter="24" v-loading="option.loading">
+      <el-row :gutter="16" v-loading="option.loading">
         <el-col
             v-for="(item, index) in option.data"
             :key="index"
+            :xs="24"
+            :sm="12"
             :md="8"
+            style="margin-top: 15px"
         >
           <div class="card animate__animated animate__fadeIn" @click="showVersion(item, 'win')">
             <el-image
@@ -62,7 +65,7 @@
     </el-card>
 
     <!-- 版本弹窗 -->
-    <el-dialog v-model="dialog.visible" :title="dialog.title" width="480px">
+    <el-dialog v-model="dialog.visible" :title="dialog.title" :width="dialogWidth">
       <p class="version-tip">请选择要下载的版本：</p>
       <el-timeline>
         <el-timeline-item
@@ -89,9 +92,27 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import FriendLinkComment from "@/components/FriendLinkComment.vue";
+
+const windowWidth = ref(window.innerWidth)
+const handleResize = () => {
+  windowWidth.value = window.innerWidth
+}
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize)
+  getToolList()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+})
+
+const dialogWidth = computed(() => {
+  return windowWidth.value < 550 ? '92%' : '480px'
+})
 
 // 列表配置
 const option = ref({
@@ -104,6 +125,7 @@ const option = ref({
     total: 0,
   },
 })
+
 // 软件工具数据
 const allTools = [
   {
@@ -163,7 +185,6 @@ const allTools = [
       ],
     },
   },
-  // 新增 SDK 工具
   {
     name: 'Node.js',
     desc: 'JavaScript 运行时，支持后端开发。',
@@ -260,7 +281,6 @@ const allTools = [
   },
 ]
 
-
 const dialog = ref({
   visible: false,
   title: '',
@@ -268,7 +288,6 @@ const dialog = ref({
   versions: [],
 })
 
-// 弹窗
 const showVersion = (item, platform) => {
   dialog.value.title = `${item.name} (${platform.toUpperCase()})`
   dialog.value.software = item
@@ -276,13 +295,11 @@ const showVersion = (item, platform) => {
   dialog.value.visible = true
 }
 
-// 复制下载链接
 const copyUrl = async (url) => {
   await navigator.clipboard.writeText(url)
   ElMessage.success('✅ 下载链接已复制')
 }
 
-// 下载文件并统计次数
 const downloadVersion = (ver, item) => {
   item.downloadCount++
   window.open(ver.url, '_blank')
@@ -290,7 +307,6 @@ const downloadVersion = (ver, item) => {
   dialog.value.visible = false
 }
 
-// 搜索过滤 + 分页
 const getToolList = () => {
   option.value.loading = true
   setTimeout(() => {
@@ -302,31 +318,37 @@ const getToolList = () => {
     const start = (option.value.pages.currentPage - 1) * option.value.pages.pageSize
     option.value.data = filtered.slice(start, start + option.value.pages.pageSize)
     option.value.loading = false
-  }, 400)
+  }, 300)
 }
-
-onMounted(() => {
-  getToolList()
-})
 </script>
 
 <style scoped>
-.container { max-width: 1400px; margin: 0 auto; opacity: 0.95; }
+.top-spacer { height: 80px; }
+.container { max-width: 1400px; width: 95%; margin: 0 auto; opacity: 0.95; }
 .wrapper { margin-bottom: 20px; border-radius: 15px; padding: 20px; backdrop-filter: blur(10px); box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
-.title { text-align: center; margin: 30px auto; font-size: 26px; font-weight: bold; color: #ff6b6b; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
-.search-box { width: 50%; margin: 20px auto; }
-.card { display: flex; flex-direction: column; align-items: center; padding: 20px; background: linear-gradient(135deg, #ffffff, #f9f9f9); border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; border: 2px solid #e0e0e0; transition: all 0.3s ease; text-align: center; }
+.title { text-align: center; margin: 20px auto; font-size: 26px; font-weight: bold; color: #ff6b6b; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+.search-box { width: 90%; max-width: 500px; margin: 20px auto; }
+.card { display: flex; flex-direction: column; align-items: center; padding: 18px; background: linear-gradient(135deg, #ffffff, #f9f9f9); border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; border: 2px solid #e0e0e0; transition: all 0.3s ease; text-align: center; height: 100%; box-sizing: border-box; }
 .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); border-color: #ff6b6b; }
-.card-icon { width: 60px; height: 60px; border-radius: 12px; margin-bottom: 10px; }
-.desc { margin: 8px 0; color: #666; font-size: 14px; }
+.card-icon { width: 54px; height: 54px; border-radius: 12px; margin-bottom: 10px; }
+.desc { margin: 8px 0; color: #666; font-size: 13px; line-height: 1.5; flex-grow: 1; }
 .card-footer { margin-top: 10px; width: 100%; display: flex; flex-direction: column; align-items: center; }
-.btn-group { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.btn-group { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .status { font-size: 12px; color: #999; }
 .empty-box { text-align: center; padding: 40px; color: #999; }
-.pagination { margin: 20px 0; text-align: center; }
-.version-tip { margin-bottom: 10px; color: #666; }
-.version-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.pagination { margin: 20px 0; display: flex; justify-content: center; flex-wrap: wrap; }
+.version-tip { margin-bottom: 10px; color: #666; font-size: 14px; }
+.version-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; gap: 10px; }
 .version-info { flex: 1; }
 .version-desc, .version-meta { font-size: 12px; color: #999; margin: 2px 0; }
 .version-btns { display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 768px) {
+  .top-spacer { height: 70px; }
+  .wrapper { padding: 12px; }
+  .title { font-size: 20px; }
+  .search-box { width: 100%; margin: 12px auto; }
+  .version-item { flex-direction: column; align-items: flex-start; }
+  .version-btns { flex-direction: row; width: 100%; }
+}
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div class="page-spacer"></div>
+  <div class="top-spacer"></div>
   <div class="container">
     <el-card class="wrapper animate__animated animate__fadeInUp">
       <h2 class="title">💗 友情链接</h2>
@@ -56,7 +56,7 @@
               <p>站点描述: 爱这个世界所有人</p>
               <p>站点地址: <a href="https://www.chrelyonly.cn" target="_blank">https://www.chrelyonly.cn</a></p>
               <p>主人名字: 莓梨冻人</p>
-              <p>主人邮箱: 1172576293@qq.com\</p>
+              <p>主人邮箱: 1172576293@qq.com</p>
             </div>
           </div>
         </div>
@@ -82,9 +82,7 @@ const commentPage = ref({
   currentPage: 1,
   total: 0
 });
-/**
- * 加载数据
- */
+
 const loadData = () => {
   let params = {
     current: commentPage.value.currentPage,
@@ -95,7 +93,6 @@ const loadData = () => {
     links.value = data.records;
   })
 }
-
 
 const groupedLinks = computed(() => {
   return links.value.reduce((acc, link) => {
@@ -116,39 +113,46 @@ const getFavicon = (url) => {
 </script>
 
 <style scoped>
-.page-spacer { height: 20vh; }
+.top-spacer { height: 80px; }
 .container { width: 95%; margin: 0 auto; max-width: 1400px; }
-.wrapper { margin-bottom: 40px; border-radius: 25px; box-shadow: 0 12px 50px rgba(0,0,0,0.08); padding: 40px; backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.95); }
-.title { text-align: center; margin: 20px auto 10px; color: #42b983; font-size: 36px; font-weight: bold; }
-.subtitle { text-align: center; margin-bottom: 30px; color: #666; font-size: 16px; }
-.group { margin-top: 40px; }
-.group-title { font-size: 24px; color: #ff6b6b; margin-bottom: 20px; border-left: 5px solid #42b983; padding-left: 12px; font-weight: bold; background: rgba(255,255,255,0.6); border-radius: 12px; padding: 6px 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+.wrapper { margin-bottom: 30px; border-radius: 20px; box-shadow: 0 12px 50px rgba(0,0,0,0.08); padding: 30px; backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.95); }
+.title { text-align: center; margin: 20px auto 10px; color: #42b983; font-size: 32px; font-weight: bold; }
+.subtitle { text-align: center; margin-bottom: 24px; color: #666; font-size: 15px; }
+.group { margin-top: 30px; }
+.group-title { font-size: 20px; color: #ff6b6b; margin-bottom: 16px; border-left: 5px solid #42b983; padding-left: 12px; font-weight: bold; background: rgba(255,255,255,0.6); border-radius: 12px; padding: 6px 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
 
-/* 网格 */
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .grid-item { width: 100%; }
 
-/* 卡片 */
-.card { display: flex; flex-direction: column; justify-content: flex-start; background: linear-gradient(145deg, #ffffff, #f7f7f7); border-radius: 20px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); padding: 24px; transition: all 0.4s ease; cursor: pointer; border: 2px solid transparent; }
-.card:hover { transform: scale(1.05); box-shadow: 0 18px 50px rgba(0,0,0,0.2); border-image: linear-gradient(135deg, #42b983, #ff6b6b) 1; background: linear-gradient(145deg, #e0f7f1, #fff0f5); }
+.friend-link { text-decoration: none; color: inherit; display: block; height: 100%; }
 
-.card-avatar { display: flex; justify-content: center; margin-bottom: 12px; }
-.card-avatar img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #42b983; }
+.card { display: flex; flex-direction: column; justify-content: flex-start; background: linear-gradient(145deg, #ffffff, #f7f7f7); border-radius: 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06); padding: 18px; transition: all 0.3s ease; cursor: pointer; border: 2px solid transparent; height: 100%; box-sizing: border-box; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.15); border-color: #42b983; background: linear-gradient(145deg, #e0f7f1, #fff0f5); }
 
-.card-header h3 { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 14px; color: #42b983; display: flex; justify-content: center; align-items: center; gap: 8px; }
-.card-body { flex-grow: 1; font-size: 15px; color: #444; text-align: left; margin-bottom: 14px; }
-.card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #555; border-top: 1px solid #eee; padding-top: 10px; }
-.tag { background: linear-gradient(90deg, #42b983, #ff6b6b); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 14px; font-weight: 600; }
+.card-avatar { display: flex; justify-content: center; margin-bottom: 10px; }
+.card-avatar img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #42b983; }
 
-/* 申请友链示例 */
-.apply-sample { margin-top: 50px; text-align: center; }
-.apply-title { font-size: 22px; color: #ff6b6b; margin-bottom: 10px; }
-.apply-subtitle { font-size: 14px; color: #666; margin-bottom: 20px; }
-.apply-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
-.apply-card { width: 260px; padding: 20px; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); background: #fff; transition: all 0.3s ease; text-align: left; }
-.apply-card:hover { transform: scale(1.05); box-shadow: 0 18px 50px rgba(0,0,0,0.2); }
-.apply-card .card-avatar img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; }
+.card-header h3 { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 10px; color: #42b983; }
+.card-body { flex-grow: 1; font-size: 13px; color: #444; text-align: left; margin-bottom: 10px; line-height: 1.5; }
+.card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #555; border-top: 1px solid #eee; padding-top: 8px; flex-wrap: wrap; gap: 4px; }
+.status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.tag { background: linear-gradient(90deg, #42b983, #ff6b6b); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+
+.apply-sample { margin-top: 40px; text-align: center; }
+.apply-title { font-size: 20px; color: #ff6b6b; margin-bottom: 8px; }
+.apply-subtitle { font-size: 14px; color: #666; margin-bottom: 16px; }
+.apply-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.apply-card { width: 100%; max-width: 320px; padding: 18px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); background: #fff; text-align: left; box-sizing: border-box; }
+.apply-card .card-avatar img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; }
 .apply-card .card-header h4 { font-size: 16px; color: #42b983; margin-bottom: 8px; }
-.apply-card .card-body p { font-size: 14px; color: #444; margin: 2px 0; }
-.apply-note { margin-top: 15px; font-size: 13px; color: #999; }
+.apply-card .card-body p { font-size: 13px; color: #444; margin: 4px 0; word-break: break-all; }
+.apply-note { margin-top: 12px; font-size: 12px; color: #999; }
+
+@media (max-width: 768px) {
+  .top-spacer { height: 70px; }
+  .container { width: 96%; }
+  .wrapper { padding: 14px; border-radius: 14px; }
+  .title { font-size: 24px; }
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+}
 </style>

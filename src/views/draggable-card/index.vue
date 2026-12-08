@@ -12,11 +12,16 @@ import DraggableCard from "@/components/draggableCard/draggableCard.vue";
 .draggable-card-container {
   width: 100%;
   min-height: 100vh;
-  /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); Removed as per user request */
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40px;
+  padding: 80px 12px 20px 12px;
   box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .draggable-card-container {
+    padding: 70px 8px 15px 8px;
+  }
 }
 </style>

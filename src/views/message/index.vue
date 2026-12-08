@@ -1,18 +1,20 @@
 <template>
-  <div class="page-spacer"></div>
+  <div class="top-spacer"></div>
   <div class="container">
     <FriendLinkComment linkId="10003"></FriendLinkComment>
   </div>
-  <!-- 留言 -->
 </template>
 
 <script setup>
-
 import FriendLinkComment from "@/components/FriendLinkComment.vue";
 </script>
 
 <style scoped>
-
-.page-spacer { height: 20vh; }
+.top-spacer { height: 80px; }
 .container { width: 95%; margin: 0 auto; max-width: 1400px; }
+
+@media (max-width: 768px) {
+  .top-spacer { height: 70px; }
+  .container { width: 96%; }
+}
 </style>

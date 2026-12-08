@@ -461,40 +461,41 @@ const submitReply = (comment) => {
 .comment-header {
   display: flex;
   align-items: center;
-  margin-bottom: 5px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .comment-name {
   font-weight: bold;
-  margin-left: 10px;
 }
 
 .comment-time {
-  margin-left: auto;
   font-size: 12px;
   color: #888;
+  word-break: break-all;
 }
 
 .comment-body p {
   margin: 0;
   font-size: 14px;
+  word-break: break-word;
 }
 
 .comment-footer {
   margin-top: 10px;
   display: flex;
-  gap: 15px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .reply-input {
   margin-top: 10px;
-  padding-left: 40px;
+  padding-left: 0;
 }
 
-
-
 .replies {
-  margin-left: 30px; /* 子评论缩进 */
+  margin-left: 18px;
   margin-top: 10px;
 }
 
@@ -514,7 +515,8 @@ const submitReply = (comment) => {
 .reply-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 12px;
   color: #555;
   margin-bottom: 4px;
@@ -522,7 +524,7 @@ const submitReply = (comment) => {
 
 .reply-name {
   font-weight: 500;
-  color: #409eff; /* Element Plus 蓝色 */
+  color: #409eff;
 }
 
 .reply-time {
@@ -532,12 +534,26 @@ const submitReply = (comment) => {
 .reply-device {
   color: #999;
   font-style: italic;
+  word-break: break-all;
 }
 
 .reply-content {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   color: #333;
-  padding-left: 32px; /* 对齐头像左侧 */
+  padding-left: 0;
+  word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 12px;
+  }
+  .comment-card {
+    padding: 10px;
+  }
+  .replies {
+    margin-left: 8px;
+  }
 }
 </style>
